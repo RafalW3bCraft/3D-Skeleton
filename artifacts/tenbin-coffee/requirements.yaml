@@ -1,0 +1,14 @@
+packages:
+  "framer-motion": "For fluid, premium animations and interactive cursor states"
+  "clsx": "For conditional class merging"
+  "tailwind-merge": "For merging Tailwind utility classes safely"
+
+images:
+  - path: "artifacts/tenbin-coffee/public/images/dark-noise.png"
+    description: "Subtle, dark, high-resolution organic noise texture to overlay on the background for a premium matte aesthetic"
+    aspect_ratio: "16:9"
+
+notes:
+  - Purely frontend skeleton for 3D integration
+  - Placeholder zones are clearly marked with dashed borders and monospace labels for future WebGL/R3F/Spline mounting
+  - Smooth scrolling and horizontal scroll hijacking implemented via native DOM APIs

@@ -7,13 +7,13 @@ import { useCartStore } from "@/store/cart";
 const products = [
   {
     sku: "TC-1041",
-    name: "Ethiopia Yirgacheffe",
-    origin: "Gedeo Zone, Ethiopia · 1,800–2,200m",
+    name: "Test-Shop",
+    origin: "Lorem ipsum, Dolor · 1,800–2,200m",
     roast: "Light Roast",
-    notes: "Floral · Bergamot · White Peach",
+    notes: "Lorem · Ipsum · Dolor",
     price: "$28",
     priceNum: 28,
-    desc: "Grown by smallholder farmers in the birthplace of Arabica. Washed process. Batch #041 achieved peak floral expression at 196°C.",
+    desc: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna.",
     color: "rgba(255,220,120,0.10)",
     accent: "#FFB74D",
     cubeAccent: "rgba(255,183,77,0.18)",
@@ -25,13 +25,13 @@ const products = [
   },
   {
     sku: "TC-1042",
-    name: "Colombia Supremo",
-    origin: "Huila Department, Colombia · 1,600–1,900m",
+    name: "Test-Shop",
+    origin: "Lorem Ipsum, Dolor · 1,600–1,900m",
     roast: "Medium Roast",
-    notes: "Milk Chocolate · Caramel · Red Apple",
+    notes: "Lorem · Ipsum · Dolor",
     price: "$26",
     priceNum: 26,
-    desc: "Sourced from the Huila highlands where volcanic soil produces remarkable sweetness. Full City profile. Ideal for pour-over and Chemex.",
+    desc: "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
     color: "rgba(180,130,80,0.10)",
     accent: "#FFA726",
     cubeAccent: "rgba(255,167,38,0.18)",
@@ -43,13 +43,13 @@ const products = [
   },
   {
     sku: "TC-1043",
-    name: "Sumatra Mandheling",
-    origin: "North Sumatra, Indonesia · 1,000–1,500m",
+    name: "Test-Shop",
+    origin: "Lorem Ipsum, Dolor · 1,000–1,500m",
     roast: "Dark Roast",
-    notes: "Dark Cocoa · Cedar · Black Pepper",
+    notes: "Lorem · Ipsum · Dolor",
     price: "$26",
     priceNum: 26,
-    desc: "Wet-hulled using traditional Giling Basah processing. Delivers a full-bodied, syrupy cup. Carefully roasted to retain earthy complexity without char.",
+    desc: "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
     color: "rgba(80,50,30,0.14)",
     accent: "#8D6E63",
     cubeAccent: "rgba(141,110,99,0.2)",
@@ -61,13 +61,13 @@ const products = [
   },
   {
     sku: "TC-1044",
-    name: "Guatemala Acatenango",
-    origin: "Chimaltenango, Guatemala · 1,700–2,000m",
+    name: "Test-Shop",
+    origin: "Lorem Ipsum, Dolor · 1,700–2,000m",
     roast: "Espresso Roast",
-    notes: "Hazelnut · Brown Sugar · Dried Citrus",
+    notes: "Lorem · Ipsum · Dolor",
     price: "$29",
     priceNum: 29,
-    desc: "Grown in the shadow of Volcán Acatenango. Dense, slow-developing beans yield a sweet, balanced espresso with excellent crema structure.",
+    desc: "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
     color: "rgba(140,90,40,0.12)",
     accent: "#FF8F00",
     cubeAccent: "rgba(255,143,0,0.18)",
@@ -487,7 +487,7 @@ export function Gallery() {
         <div className="px-6 md:px-14 max-w-[1600px] mx-auto mb-16">
           <span className="mono-label text-white/40">02 // SINGLE-ORIGIN COLLECTION</span>
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <h2 className="text-4xl md:text-5xl font-medium tracking-tight text-white mt-1">Our Roasts</h2>
+            <h2 className="text-4xl md:text-5xl font-medium tracking-tight text-white mt-1">Test-Shop</h2>
             <span className="font-mono text-xs text-white/30 tracking-widest uppercase">
               Scroll or wheel · Click to inspect →
             </span>

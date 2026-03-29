@@ -99,7 +99,7 @@ export default function Orders() {
               <span className="font-mono text-[10px] tracking-widest uppercase block mb-1" style={{ color: "rgba(255,167,38,0.5)" }}>
                 {">"} MY ORDERS
               </span>
-              <h1 className="text-2xl font-medium text-white">Order History</h1>
+              <h1 className="text-2xl font-medium text-white">Test-Shop</h1>
             </div>
           </div>
           <button
@@ -121,7 +121,7 @@ export default function Orders() {
               style={{ borderColor: "rgba(255,167,38,0.4)", borderTopColor: "transparent" }}
             />
             <p className="font-mono text-xs" style={{ color: "rgba(255,255,255,0.3)" }}>
-              Loading orders...
+              Lorem ipsum...
             </p>
           </div>
         ) : error ? (
@@ -144,9 +144,9 @@ export default function Orders() {
               ☕
             </div>
             <div>
-              <p className="text-white font-medium text-lg mb-1">No orders yet</p>
+              <p className="text-white font-medium text-lg mb-1">Test-Shop</p>
               <p className="font-mono text-xs" style={{ color: "rgba(255,255,255,0.3)" }}>
-                Your order history will appear here after your first purchase.
+                Lorem ipsum dolor sit amet, consectetur adipiscing elit.
               </p>
             </div>
             <button

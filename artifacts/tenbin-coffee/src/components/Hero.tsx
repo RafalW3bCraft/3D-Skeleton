@@ -4,11 +4,11 @@ import { Cube3D } from "@/components/Cube3D";
 
 function getTimeCopy(): { headline: string; sub: string } {
   const h = new Date().getHours();
-  if (h >= 5 && h < 10)  return { headline: "Good morning.", sub: "Your ritual starts here — precision-roasted for first light." };
-  if (h >= 10 && h < 13) return { headline: "Peak focus window.", sub: "Our light roasts are carefully selected for morning clarity." };
-  if (h >= 13 && h < 17) return { headline: "Afternoon depth.", sub: "The perfect mid-session pour — nuanced, never bitter." };
-  if (h >= 17 && h < 20) return { headline: "Wind-down blend.", sub: "Smooth complexity for the transition hour. Single-origin, no compromise." };
-  return { headline: "Late night clarity.", sub: "Dark roast, precisely calibrated. The night shift blend." };
+  if (h >= 5 && h < 10)  return { headline: "Test-Shop", sub: "Lorem ipsum dolor sit amet, consectetur adipiscing elit." };
+  if (h >= 10 && h < 13) return { headline: "Test-Shop", sub: "Sed do eiusmod tempor incididunt ut labore et dolore magna." };
+  if (h >= 13 && h < 17) return { headline: "Test-Shop", sub: "Ut enim ad minim veniam, quis nostrud exercitation ullamco." };
+  if (h >= 17 && h < 20) return { headline: "Test-Shop", sub: "Duis aute irure dolor in reprehenderit in voluptate velit." };
+  return { headline: "Test-Shop", sub: "Excepteur sint occaecat cupidatat non proident sunt in culpa." };
 }
 
 /* ── Particle grid background ── */
@@ -231,9 +231,8 @@ export function Hero() {
           </motion.div>
 
           <h1 className="text-[3.6rem] sm:text-[5.2rem] leading-[1.04] font-medium tracking-[-0.03em] mb-7 text-white">
-            Precision<br />
-            <span style={{ color: "#FFA726" }}>meets</span><br />
-            organic.
+            Test-<br />
+            <span style={{ color: "#FFA726" }}>Shop</span>
           </h1>
 
           {/* Time-based copy */}
@@ -262,11 +261,11 @@ export function Hero() {
           </motion.div>
 
           <p className="text-[1.02rem] leading-[1.75] mb-4 max-w-[460px]" style={{ color: "rgba(255,255,255,0.48)" }}>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua — sealed in our signature 6×6×6 cube.
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
           </p>
 
           <p className="font-mono text-xs mb-12 tracking-widest uppercase" style={{ color: "rgba(255,255,255,0.18)" }}>
-            Free shipping over $40 · Roasted to order · 100% traceable origin
+            Lorem ipsum · dolor sit amet · consectetur adipiscing
           </p>
 
           <div className="flex flex-wrap gap-4">

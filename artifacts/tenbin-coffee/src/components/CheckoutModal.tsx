@@ -187,9 +187,9 @@ export function CheckoutModal() {
                     </motion.div>
 
                     <div>
-                      <h2 className="text-2xl font-medium text-white mb-2">Sign in to checkout</h2>
+                      <h2 className="text-2xl font-medium text-white mb-2">Test-Shop</h2>
                       <p className="text-sm leading-relaxed max-w-[300px] mx-auto" style={{ color: "rgba(255,255,255,0.4)" }}>
-                        Create an account or sign in to place your order and track your beans.
+                        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
                       </p>
                     </div>
 
@@ -466,9 +466,9 @@ export function CheckoutModal() {
                     </motion.div>
 
                     <div className="relative z-10">
-                      <h2 className="text-3xl font-medium text-white mb-2">Order Confirmed</h2>
+                      <h2 className="text-3xl font-medium text-white mb-2">Test-Shop</h2>
                       <p className="text-sm leading-relaxed max-w-[320px] mx-auto" style={{ color: "rgba(255,255,255,0.45)" }}>
-                        Your beans are being precision-roasted and sealed in the signature 6×6×6 cube.
+                        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
                       </p>
                     </div>
 

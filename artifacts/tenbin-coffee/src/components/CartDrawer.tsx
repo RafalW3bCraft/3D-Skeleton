@@ -46,7 +46,7 @@ export function CartDrawer() {
                   {">"} YOUR ORDER
                 </span>
                 <h2 className="text-white font-medium text-lg tracking-tight">
-                  Cart{" "}
+                  Test-Shop{" "}
                   <span
                     className="font-mono text-sm"
                     style={{ color: "rgba(255,255,255,0.32)" }}
@@ -75,7 +75,7 @@ export function CartDrawer() {
                     className="font-mono text-sm tracking-widest uppercase"
                     style={{ color: "rgba(255,255,255,0.22)" }}
                   >
-                    Your cart is empty
+                    Lorem ipsum dolor
                   </p>
                   <button
                     onClick={closeCart}

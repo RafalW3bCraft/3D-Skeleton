@@ -225,9 +225,9 @@ export function AIFinder() {
         <div className="p-10 md:p-16 flex flex-col justify-between border-b lg:border-b-0 lg:border-r" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
           <div>
             <span className="mono-label" style={{ color: "rgba(255,167,38,0.55)" }}>03 // COFFEE FINDER</span>
-            <h2 className="text-3xl md:text-4xl font-medium tracking-tight text-white mt-1 mb-3">Find Your Perfect Pour</h2>
+            <h2 className="text-3xl md:text-4xl font-medium tracking-tight text-white mt-1 mb-3">Test-Shop</h2>
             <p className="text-[0.95rem] leading-relaxed max-w-[380px] mb-8" style={{ color: "rgba(255,255,255,0.4)" }}>
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Answer three quick questions and we will match you to the ideal single-origin roast from our current batch.
+              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
             </p>
             {!done && <MatchMeter value={selected ? confidence + 8 : confidence} />}
           </div>

@@ -137,9 +137,9 @@ export default function Register() {
             <span className="font-mono text-[10px] tracking-widest uppercase" style={{ color: "rgba(255,167,38,0.5)" }}>
               {'>'} AUTH // NEW ACCOUNT
             </span>
-            <h1 className="text-2xl font-medium text-white mt-2 tracking-tight">Create account</h1>
+            <h1 className="text-2xl font-medium text-white mt-2 tracking-tight">Test-Shop</h1>
             <p className="text-sm mt-1" style={{ color: "rgba(255,255,255,0.35)" }}>
-              Join the TENBIN _ai community.
+              Lorem ipsum dolor sit amet, consectetur adipiscing elit.
             </p>
           </div>
 

@@ -6,36 +6,36 @@ import { Cube3D } from "@/components/Cube3D";
 const STAGES = [
   {
     id: "roasting",
-    label: "Precision Roasting",
-    desc: "Beans are being roasted at ±0.2°C accuracy following our precision batch profile.",
+    label: "Test-Shop",
+    desc: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
     icon: "🔥",
     code: "BATCH_ROAST",
   },
   {
     id: "sealing",
-    label: "Cube Packaging",
-    desc: "Your 6×6×6 cube is sealed and QR-stamped with your batch ID.",
+    label: "Test-Shop",
+    desc: "Sed do eiusmod tempor incididunt ut labore et dolore magna.",
     icon: "📦",
     code: "PKG_SEAL",
   },
   {
     id: "dispatch",
-    label: "Dispatched",
-    desc: "Package has left our roastery and is with the carrier.",
+    label: "Test-Shop",
+    desc: "Ut enim ad minim veniam, quis nostrud exercitation ullamco.",
     icon: "🚚",
     code: "DISPATCH_OK",
   },
   {
     id: "transit",
-    label: "In Transit",
-    desc: "Your order is en route. Estimated 2–4 business days.",
+    label: "Test-Shop",
+    desc: "Duis aute irure dolor in reprehenderit in voluptate velit.",
     icon: "✈️",
     code: "TRANSIT",
   },
   {
     id: "delivered",
-    label: "Delivered",
-    desc: "Your cube has arrived. Enjoy the brew.",
+    label: "Test-Shop",
+    desc: "Excepteur sint occaecat cupidatat non proident.",
     icon: "✓",
     code: "DELIVER_OK",
   },
@@ -118,7 +118,7 @@ export default function Tracking() {
             {">"} ORDER TRACKING // TENBIN _ai
           </span>
           <h1 className="text-4xl md:text-5xl font-medium tracking-tight text-white mb-3">
-            Your Cube Is On Its Way
+            Test-Shop
           </h1>
           <div className="flex items-center gap-4">
             <span className="font-mono text-sm" style={{ color: "rgba(255,255,255,0.38)" }}>
@@ -340,7 +340,7 @@ export default function Tracking() {
             className="font-mono text-[10px] tracking-widest uppercase"
             style={{ color: "rgba(255,255,255,0.15)" }}
           >
-            Status updates every 5 seconds · Last sync: just now
+            Lorem ipsum dolor sit amet · consectetur adipiscing elit
           </p>
         </motion.div>
       </div>

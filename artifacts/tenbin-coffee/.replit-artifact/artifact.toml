@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/"
-title = "Test Coffee"
+title = "Tenbin Coffee"
 version = "1.0.0"
 id = "artifacts/tenbin-coffee"
 router = "path"

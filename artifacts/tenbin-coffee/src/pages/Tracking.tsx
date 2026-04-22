@@ -6,36 +6,36 @@ import { Cube3D } from "@/components/Cube3D";
 const STAGES = [
   {
     id: "roasting",
-    label: "Test-Shop",
-    desc: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+    label: "Batch Roasting",
+    desc: "Your beans are being precision-roasted to your selected profile.",
     icon: "🔥",
     code: "BATCH_ROAST",
   },
   {
     id: "sealing",
-    label: "Test-Shop",
-    desc: "Sed do eiusmod tempor incididunt ut labore et dolore magna.",
+    label: "Sealed & Packaged",
+    desc: "Fresh off the roaster — vacuum-sealed to lock in peak flavour.",
     icon: "📦",
     code: "PKG_SEAL",
   },
   {
     id: "dispatch",
-    label: "Test-Shop",
-    desc: "Ut enim ad minim veniam, quis nostrud exercitation ullamco.",
+    label: "Dispatched",
+    desc: "Your order has left our facility and is on its way to the carrier.",
     icon: "🚚",
     code: "DISPATCH_OK",
   },
   {
     id: "transit",
-    label: "Test-Shop",
-    desc: "Duis aute irure dolor in reprehenderit in voluptate velit.",
+    label: "In Transit",
+    desc: "Your package is moving through the shipping network toward you.",
     icon: "✈️",
     code: "TRANSIT",
   },
   {
     id: "delivered",
-    label: "Test-Shop",
-    desc: "Excepteur sint occaecat cupidatat non proident.",
+    label: "Delivered",
+    desc: "Your TENBIN order has arrived. Enjoy every cup.",
     icon: "✓",
     code: "DELIVER_OK",
   },
@@ -118,7 +118,7 @@ export default function Tracking() {
             {">"} ORDER TRACKING // TENBIN _ai
           </span>
           <h1 className="text-4xl md:text-5xl font-medium tracking-tight text-white mb-3">
-            Test-Shop
+            Your Order
           </h1>
           <div className="flex items-center gap-4">
             <span className="font-mono text-sm" style={{ color: "rgba(255,255,255,0.38)" }}>

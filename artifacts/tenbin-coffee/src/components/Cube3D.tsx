@@ -1,5 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import { motion, useMotionValue, useSpring, AnimatePresence } from "framer-motion";
+import { useIsTouch } from "@/hooks/use-pointer";
 
 interface Bean { id: number; x: number; y: number; z: number; size: number; dur: number; delay: number; }
 
@@ -20,6 +21,7 @@ export function Cube3D({
   autoRotate = true,
   xrayOnHover = true,
 }: Cube3DProps) {
+  const isTouch = useIsTouch();
   const containerRef = useRef<HTMLDivElement>(null);
   const rotX = useMotionValue(20);
   const rotY = useMotionValue(-30);
@@ -30,6 +32,8 @@ export function Cube3D({
   const autoAngle = useRef(0);
   const raf = useRef<number | null>(null);
   const xrayTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const touchOrigin = useRef<{ x: number; y: number } | null>(null);
+
   const [beans] = useState<Bean[]>(() =>
     Array.from({ length: 12 }, (_, i) => ({
       id: i,
@@ -42,20 +46,27 @@ export function Cube3D({
     }))
   );
 
+  const startAutoRotate = () => {
+    if (raf.current) cancelAnimationFrame(raf.current);
+    const tick = () => {
+      autoAngle.current += 0.28;
+      rotY.set(autoAngle.current);
+      rotX.set(Math.sin(autoAngle.current * 0.009) * 20 + 14);
+      raf.current = requestAnimationFrame(tick);
+    };
+    raf.current = requestAnimationFrame(tick);
+  };
+
   useEffect(() => {
     if (autoRotate && !hovered) {
-      const tick = () => {
-        autoAngle.current += 0.28;
-        rotY.set(autoAngle.current);
-        rotX.set(Math.sin(autoAngle.current * 0.009) * 20 + 14);
-        raf.current = requestAnimationFrame(tick);
-      };
-      raf.current = requestAnimationFrame(tick);
+      startAutoRotate();
       return () => { if (raf.current) cancelAnimationFrame(raf.current); };
     }
-  }, [autoRotate, hovered, rotX, rotY]);
+  }, [autoRotate, hovered]);
 
+  /* ── Mouse handlers ── */
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (isTouch) return;
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return;
     const cx = rect.left + rect.width / 2;
@@ -68,6 +79,7 @@ export function Cube3D({
   };
 
   const handleMouseEnter = () => {
+    if (isTouch) return;
     setHovered(true);
     if (xrayOnHover) {
       xrayTimer.current = setTimeout(() => setXray(true), 500);
@@ -75,18 +87,50 @@ export function Cube3D({
   };
 
   const handleMouseLeave = () => {
+    if (isTouch) return;
     setHovered(false);
     setXray(false);
     if (xrayTimer.current) clearTimeout(xrayTimer.current);
-    if (autoRotate) {
-      const tick = () => {
-        autoAngle.current += 0.28;
-        rotY.set(autoAngle.current);
-        rotX.set(Math.sin(autoAngle.current * 0.009) * 20 + 14);
-        raf.current = requestAnimationFrame(tick);
-      };
-      raf.current = requestAnimationFrame(tick);
+    if (autoRotate) startAutoRotate();
+  };
+
+  /* ── Touch handlers ── */
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    const touch = e.touches[0];
+    touchOrigin.current = { x: touch.clientX, y: touch.clientY };
+    if (raf.current) { cancelAnimationFrame(raf.current); raf.current = null; }
+    setHovered(true);
+    if (xrayOnHover) {
+      xrayTimer.current = setTimeout(() => setXray(true), 600);
     }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!touchOrigin.current) return;
+    const touch = e.touches[0];
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const dx = (touch.clientX - touchOrigin.current.x) / (rect.width / 2);
+    const dy = (touch.clientY - touchOrigin.current.y) / (rect.height / 2);
+    rotY.set(dx * 42 + autoAngle.current % 360);
+    rotX.set(-dy * 30 + 10);
+    if (xrayTimer.current) { clearTimeout(xrayTimer.current); xrayTimer.current = null; }
+  };
+
+  const handleTouchEnd = () => {
+    touchOrigin.current = null;
+    setHovered(false);
+    setXray(false);
+    if (xrayTimer.current) clearTimeout(xrayTimer.current);
+    if (autoRotate) startAutoRotate();
+  };
+
+  /* ── Touch tap to toggle xray ── */
+  const handleClick = () => {
+    if (!isTouch || !xrayOnHover) return;
+    setXray((prev) => !prev);
+    setHovered(true);
+    setTimeout(() => { setXray(false); setHovered(false); }, 2500);
   };
 
   const half = size / 2;
@@ -103,14 +147,51 @@ export function Cube3D({
   const edgeColor = xray ? "rgba(255,167,38,0.9)" : "rgba(255,255,255,0.18)";
   const faceOpacity = xray ? 0.02 : undefined;
 
+  const EdgeSparks = ({ edge }: { edge: string }) => (
+    <>
+      {Array.from({ length: 2 }).map((_, i) => (
+        <motion.div
+          key={i}
+          style={{
+            position: "absolute",
+            width: 4,
+            height: 4,
+            borderRadius: "50%",
+            background: xray ? "#FFA726" : "rgba(255,255,255,0.9)",
+            boxShadow: xray
+              ? "0 0 8px 3px rgba(255,167,38,0.9), 0 0 16px 6px rgba(255,167,38,0.4)"
+              : "0 0 6px 2px rgba(255,255,255,0.8)",
+            top: "50%",
+            marginTop: -2,
+            marginLeft: -2,
+          }}
+          animate={{ left: ["-1%", "101%"] }}
+          transition={{
+            duration: 1.8 + i * 0.7,
+            repeat: Infinity,
+            ease: "linear",
+            delay: i * 0.9 + Math.random() * 2,
+          }}
+        />
+      ))}
+    </>
+  );
+
   return (
     <div
       ref={containerRef}
+      data-xray={xray ? "true" : "false"}
       style={{ width: size * 2.4, height: size * 2.4, perspective: size * 7 }}
       className="flex items-center justify-center select-none relative"
       onMouseMove={handleMouseMove}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      onClick={handleClick}
+      role={isTouch ? "button" : undefined}
+      aria-label={isTouch ? (xray ? "Deactivate X-ray" : "Tap to X-ray inspect") : undefined}
     >
       {/* Outer ambient glow */}
       <motion.div
@@ -122,11 +203,11 @@ export function Cube3D({
           top: "50%",
           transform: "translate(-50%, -50%)",
           background: xray
-            ? "radial-gradient(circle, rgba(255,140,0,0.14) 0%, transparent 70%)"
+            ? "radial-gradient(circle, rgba(255,140,0,0.18) 0%, transparent 70%)"
             : `radial-gradient(circle, ${accentColor.replace(/[\d.]+\)$/, "0.12)")} 0%, transparent 70%)`,
           filter: "blur(20px)",
         }}
-        animate={{ opacity: xray ? [0.6, 1, 0.6] : hovered ? 0.9 : 0.5 }}
+        animate={{ opacity: xray ? [0.6, 1, 0.6] : hovered ? 0.9 : 0.5, scale: xray ? [1, 1.08, 1] : 1 }}
         transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
       />
 
@@ -141,12 +222,11 @@ export function Cube3D({
           marginLeft: -(size * 1.85) / 2,
           marginTop: -(size * 1.85) / 2,
           border: "1px solid",
-          borderColor: xray ? "rgba(255,167,38,0.35)" : "rgba(255,255,255,0.05)",
+          borderColor: xray ? "rgba(255,167,38,0.4)" : "rgba(255,255,255,0.07)",
         }}
         animate={{ rotate: 360 }}
         transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
       >
-        {/* Orbital dot on ring 1 */}
         <motion.div
           className="absolute w-1.5 h-1.5 rounded-full"
           style={{
@@ -154,13 +234,17 @@ export function Cube3D({
             top: 0,
             marginLeft: -3,
             marginTop: -3,
-            background: xray ? "#FFA726" : "rgba(255,255,255,0.3)",
-            boxShadow: xray ? "0 0 8px rgba(255,167,38,0.8)" : "0 0 4px rgba(255,255,255,0.3)",
+            background: xray ? "#FFA726" : "rgba(255,255,255,0.35)",
+            boxShadow: xray
+              ? "0 0 10px rgba(255,167,38,0.9), 0 0 20px rgba(255,167,38,0.5)"
+              : "0 0 6px rgba(255,255,255,0.4)",
           }}
+          animate={{ scale: xray ? [1, 1.8, 1] : 1 }}
+          transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
         />
       </motion.div>
 
-      {/* Orbital ring 2 (counter-rotate) */}
+      {/* Orbital ring 2 — counter-rotate */}
       <motion.div
         className="absolute rounded-full pointer-events-none"
         style={{
@@ -170,14 +254,12 @@ export function Cube3D({
           top: "50%",
           marginLeft: -(size * 2.1) / 2,
           marginTop: -(size * 2.1) / 2,
-          border: "1px solid",
-          borderColor: xray ? "rgba(255,167,38,0.15)" : "rgba(255,255,255,0.03)",
-          borderStyle: "dashed",
+          border: "1px dashed",
+          borderColor: xray ? "rgba(255,167,38,0.2)" : "rgba(255,255,255,0.04)",
         }}
         animate={{ rotate: -360 }}
         transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
       >
-        {/* Dot on ring 2 */}
         <motion.div
           className="absolute w-1 h-1 rounded-full"
           style={{
@@ -185,10 +267,68 @@ export function Cube3D({
             top: "50%",
             marginRight: -2,
             marginTop: -2,
-            background: xray ? "rgba(255,167,38,0.7)" : "rgba(255,255,255,0.2)",
+            background: xray ? "rgba(255,167,38,0.8)" : "rgba(255,255,255,0.25)",
+            boxShadow: xray ? "0 0 8px rgba(255,167,38,0.7)" : "none",
           }}
         />
       </motion.div>
+
+      {/* Orbital ring 3 — tilted 70° */}
+      <div
+        className="absolute pointer-events-none"
+        style={{
+          width: size * 1.6,
+          height: size * 1.6,
+          left: "50%",
+          top: "50%",
+          marginLeft: -(size * 1.6) / 2,
+          marginTop: -(size * 1.6) / 2,
+          transform: "rotateX(70deg)",
+          perspective: `${size * 5}px`,
+        }}
+      >
+        <motion.div
+          style={{
+            width: "100%",
+            height: "100%",
+            borderRadius: "50%",
+            border: "1px solid",
+            borderColor: xray ? "rgba(255,167,38,0.28)" : "rgba(255,255,255,0.06)",
+          }}
+          animate={{ rotate: 360 }}
+          transition={{ duration: 22, repeat: Infinity, ease: "linear" }}
+        >
+          <motion.div
+            className="absolute"
+            style={{
+              width: 5,
+              height: 5,
+              borderRadius: "50%",
+              left: "50%",
+              top: 0,
+              marginLeft: -2.5,
+              marginTop: -2.5,
+              background: xray ? "#FFB74D" : "rgba(255,255,255,0.28)",
+              boxShadow: xray ? "0 0 10px rgba(255,183,77,0.8)" : "0 0 4px rgba(255,255,255,0.3)",
+            }}
+            animate={{ scale: xray ? [1, 1.6, 1] : 1 }}
+            transition={{ duration: 2.1, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+          />
+          <motion.div
+            className="absolute"
+            style={{
+              width: 3,
+              height: 3,
+              borderRadius: "50%",
+              left: "50%",
+              bottom: 0,
+              marginLeft: -1.5,
+              marginBottom: -1.5,
+              background: xray ? "rgba(255,167,38,0.7)" : "rgba(255,255,255,0.15)",
+            }}
+          />
+        </motion.div>
+      </div>
 
       <motion.div
         style={{
@@ -200,15 +340,12 @@ export function Cube3D({
         }}
         className="relative"
       >
-        {/* Faces */}
         {faces.map((face, i) => (
           <motion.div
             key={i}
             animate={{
               opacity: faceOpacity ?? (i === 0 ? 0.06 : i === 4 ? 0.08 : 0.03),
-              borderColor: xray
-                ? `rgba(255,167,38,0.6)`
-                : accentColor,
+              borderColor: xray ? `rgba(255,167,38,0.6)` : accentColor,
               backgroundColor: xray
                 ? "rgba(255,140,0,0.03)"
                 : i === 4 ? "rgba(255,255,255,0.03)" : "transparent",
@@ -225,18 +362,24 @@ export function Cube3D({
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
+              overflow: "hidden",
             }}
           >
+            <motion.div
+              style={{
+                position: "absolute",
+                inset: 0,
+                background: "linear-gradient(105deg, transparent 40%, rgba(255,167,38,0.08) 50%, transparent 60%)",
+                pointerEvents: "none",
+              }}
+              animate={{ x: ["-100%", "200%"] }}
+              transition={{ duration: 3.5 + i * 0.4, repeat: Infinity, ease: "linear", delay: i * 0.7 }}
+            />
+
             {i === 0 && !xray && (
               <div className="flex flex-col items-center gap-1">
-                <span className="font-mono text-[9px] text-white/25 tracking-[0.3em] uppercase">
-                  {label}
-                </span>
-                {sublabel && (
-                  <span className="font-mono text-[7px] text-white/12 tracking-wider">
-                    {sublabel}
-                  </span>
-                )}
+                <span className="font-mono text-[9px] text-white/25 tracking-[0.3em] uppercase">{label}</span>
+                {sublabel && <span className="font-mono text-[7px] text-white/12 tracking-wider">{sublabel}</span>}
               </div>
             )}
             {i === 4 && !xray && (
@@ -245,20 +388,24 @@ export function Cube3D({
             {i === 5 && !xray && (
               <div style={{ width: "30%", height: "30%", border: "1px solid rgba(255,255,255,0.04)", borderRadius: "50%" }} />
             )}
+
+            {xray && (
+              <div style={{
+                position: "absolute", inset: 0, opacity: 0.07,
+                backgroundImage: "linear-gradient(rgba(255,167,38,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,167,38,1) 1px, transparent 1px)",
+                backgroundSize: `${size / 5}px ${size / 5}px`,
+              }} />
+            )}
           </motion.div>
         ))}
 
-        {/* Full wireframe edges — all 12 edges of the cube */}
         {[
-          /* Front face edges */
           { transform: `translateZ(${half}px) translateY(-${half}px)`, w: size, h: 1 },
           { transform: `translateZ(${half}px) translateY(${half - 1}px)`, w: size, h: 1 },
           { transform: `translateZ(${half}px) translateX(-${half}px) rotateZ(90deg)`, w: size, h: 1 },
           { transform: `translateZ(${half}px) translateX(${half - 1}px) rotateZ(90deg)`, w: size, h: 1 },
-          /* Back face edges */
           { transform: `rotateY(180deg) translateZ(${half}px) translateY(-${half}px)`, w: size, h: 1 },
           { transform: `rotateY(180deg) translateZ(${half}px) translateY(${half - 1}px)`, w: size, h: 1 },
-          /* Side depth edges */
           { transform: `rotateY(90deg) translateZ(${half}px) translateY(-${half}px)`, w: size, h: 1 },
           { transform: `rotateY(90deg) translateZ(${half}px) translateY(${half - 1}px)`, w: size, h: 1 },
         ].map((edge, i) => (
@@ -267,6 +414,7 @@ export function Cube3D({
             animate={{
               opacity: xray ? 0.95 : 0.14,
               backgroundColor: xray ? "#FFA726" : edgeColor,
+              boxShadow: xray ? "0 0 6px rgba(255,167,38,0.6)" : "none",
             }}
             transition={{ duration: 0.45 }}
             style={{
@@ -274,27 +422,36 @@ export function Cube3D({
               width: edge.w,
               height: edge.h,
               transform: edge.transform,
+              overflow: "visible",
             }}
-          />
+          >
+            {hovered && i < 4 && <EdgeSparks edge={`edge-${i}`} />}
+          </motion.div>
         ))}
 
-        {/* Corner dots (8 corners) */}
-        {[
+        {([
           [half, half, half], [-half, half, half], [half, -half, half], [-half, -half, half],
           [half, half, -half], [-half, half, -half], [half, -half, -half], [-half, -half, -half],
-        ].map(([x, y, z], i) => (
+        ] as [number, number, number][]).map(([x, y, z], i) => (
           <motion.div
             key={`corner-${i}`}
             animate={{
               opacity: xray ? 1 : 0.3,
               backgroundColor: xray ? "#FFB74D" : "rgba(255,255,255,0.4)",
-              boxShadow: xray ? "0 0 6px rgba(255,167,38,0.8)" : "none",
+              boxShadow: xray
+                ? "0 0 10px rgba(255,167,38,1), 0 0 20px rgba(255,167,38,0.5)"
+                : "none",
+              scale: xray ? [1, 1.6, 1] : 1,
             }}
-            transition={{ duration: 0.45 }}
+            transition={{
+              opacity: { duration: 0.45 },
+              boxShadow: { duration: 0.45 },
+              scale: { duration: 1.5, repeat: Infinity, ease: "easeInOut", delay: i * 0.18 },
+            }}
             style={{
               position: "absolute",
-              width: 3,
-              height: 3,
+              width: xray ? 5 : 3,
+              height: xray ? 5 : 3,
               left: "50%",
               top: "50%",
               marginLeft: -1.5,
@@ -305,7 +462,6 @@ export function Cube3D({
           />
         ))}
 
-        {/* X-ray inner beans */}
         <AnimatePresence>
           {xray && beans.map((bean) => (
             <motion.div
@@ -342,12 +498,11 @@ export function Cube3D({
           ))}
         </AnimatePresence>
 
-        {/* X-ray inner glow core */}
         <AnimatePresence>
           {xray && (
             <motion.div
               initial={{ opacity: 0, scale: 0.5 }}
-              animate={{ opacity: [0.3, 0.65, 0.3], scale: [0.9, 1.15, 0.9] }}
+              animate={{ opacity: [0.3, 0.75, 0.3], scale: [0.9, 1.25, 0.9] }}
               exit={{ opacity: 0 }}
               transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
               style={{
@@ -358,16 +513,41 @@ export function Cube3D({
                 top: "50%",
                 transform: "translate(-50%, -50%)",
                 borderRadius: "50%",
-                background: "radial-gradient(circle, rgba(255,140,0,0.22) 0%, transparent 70%)",
-                filter: "blur(14px)",
+                background: "radial-gradient(circle, rgba(255,140,0,0.32) 0%, rgba(255,167,38,0.08) 50%, transparent 70%)",
+                filter: "blur(12px)",
                 pointerEvents: "none",
               }}
             />
           )}
         </AnimatePresence>
+
+        <AnimatePresence>
+          {xray && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              style={{
+                position: "absolute",
+                top: 0,
+                bottom: 0,
+                width: 2,
+                background: "linear-gradient(180deg, transparent, rgba(255,167,38,0.8), transparent)",
+                filter: "blur(3px)",
+                transform: `translateZ(${half + 1}px)`,
+                pointerEvents: "none",
+              }}
+            >
+              <motion.div
+                style={{ position: "absolute", inset: 0 }}
+                animate={{ left: [`-${size / 2}px`, `${size / 2}px`, `-${size / 2}px`] }}
+                transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </motion.div>
 
-      {/* X-ray status indicator */}
       <AnimatePresence>
         {xray && (
           <motion.div
@@ -388,7 +568,6 @@ export function Cube3D({
         )}
       </AnimatePresence>
 
-      {/* Hover hint when not in xray mode */}
       <AnimatePresence>
         {hovered && !xray && xrayOnHover && (
           <motion.div

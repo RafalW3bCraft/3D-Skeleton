@@ -1,14 +1,15 @@
 import { useRef, useEffect, useState, useCallback } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { Cube3D } from "@/components/Cube3D";
+import { GlitchText } from "@/components/GlitchText";
 
 function getTimeCopy(): { headline: string; sub: string } {
   const h = new Date().getHours();
-  if (h >= 5 && h < 10)  return { headline: "Test-Shop", sub: "Lorem ipsum dolor sit amet, consectetur adipiscing elit." };
-  if (h >= 10 && h < 13) return { headline: "Test-Shop", sub: "Sed do eiusmod tempor incididunt ut labore et dolore magna." };
-  if (h >= 13 && h < 17) return { headline: "Test-Shop", sub: "Ut enim ad minim veniam, quis nostrud exercitation ullamco." };
-  if (h >= 17 && h < 20) return { headline: "Test-Shop", sub: "Duis aute irure dolor in reprehenderit in voluptate velit." };
-  return { headline: "Test-Shop", sub: "Excepteur sint occaecat cupidatat non proident sunt in culpa." };
+  if (h >= 5 && h < 10)  return { headline: "Good morning — time for a light roast.", sub: "Start your day with our Yirgacheffe Natural. Bright fruit notes, jasmine finish, and a clean palate opener." };
+  if (h >= 10 && h < 13) return { headline: "Mid-morning calls for something balanced.", sub: "Our Huila Washed is in full swing — red apple, caramel, and a buttery medium body to carry you through." };
+  if (h >= 13 && h < 17) return { headline: "Afternoon slump? We've got a cure.", sub: "A shot of Sidama Espresso will reset the day. Intense crema, dark berry, a finish that lingers." };
+  if (h >= 17 && h < 20) return { headline: "Evening is for slow brews.", sub: "Wind down with our Sumatra Mandheling in a French press. Cedar, dark chocolate, full body — no rush needed." };
+  return { headline: "Night owls drink it dark.", sub: "Late and still going? Sumatra Mandheling cold brew, prepared last night, hitting just right." };
 }
 
 /* ── Particle grid background ── */
@@ -91,6 +92,94 @@ function NeuralGrid({ mouseX, mouseY }: { mouseX: number; mouseY: number }) {
     return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); };
   }, []);
 
+  return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none" />;
+}
+
+/* ── Comet / shooting-star streaks ── */
+function CometCanvas() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const resize = () => { canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; };
+    resize();
+    window.addEventListener("resize", resize);
+
+    interface Comet {
+      x: number; y: number;
+      vx: number; vy: number;
+      length: number;
+      opacity: number;
+      life: number;
+      maxLife: number;
+    }
+    const comets: Comet[] = [];
+
+    const spawnComet = () => {
+      const angle = (Math.random() * 30 + 15) * (Math.PI / 180);
+      const speed = 4 + Math.random() * 5;
+      comets.push({
+        x: Math.random() * canvas.width * 0.6,
+        y: Math.random() * canvas.height * 0.4,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        length: 60 + Math.random() * 100,
+        opacity: 0,
+        life: 0,
+        maxLife: 60 + Math.random() * 40,
+      });
+    };
+
+    let frame = 0;
+    let raf: number;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      frame++;
+      if (frame % 180 === 0 && comets.length < 3) spawnComet();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = comets.length - 1; i >= 0; i--) {
+        const c = comets[i];
+        c.life++;
+        c.x += c.vx;
+        c.y += c.vy;
+        const t = c.life / c.maxLife;
+        c.opacity = t < 0.2 ? t / 0.2 : t > 0.7 ? (1 - t) / 0.3 : 1;
+
+        const tailX = c.x - c.vx * (c.length / (Math.hypot(c.vx, c.vy)));
+        const tailY = c.y - c.vy * (c.length / (Math.hypot(c.vx, c.vy)));
+
+        const grad = ctx.createLinearGradient(tailX, tailY, c.x, c.y);
+        grad.addColorStop(0, `rgba(255,167,38,0)`);
+        grad.addColorStop(0.7, `rgba(255,200,80,${c.opacity * 0.3})`);
+        grad.addColorStop(1, `rgba(255,255,200,${c.opacity * 0.9})`);
+
+        ctx.beginPath();
+        ctx.moveTo(tailX, tailY);
+        ctx.lineTo(c.x, c.y);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Bright head dot
+        const headGrad = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, 4);
+        headGrad.addColorStop(0, `rgba(255,255,220,${c.opacity})`);
+        headGrad.addColorStop(1, `rgba(255,167,38,0)`);
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = headGrad;
+        ctx.fill();
+
+        if (c.life >= c.maxLife || c.x > canvas.width || c.y > canvas.height) {
+          comets.splice(i, 1);
+        }
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); };
+  }, []);
   return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none" />;
 }
 
@@ -230,10 +319,14 @@ export function Hero() {
             </span>
           </motion.div>
 
-          <h1 className="text-[3.6rem] sm:text-[5.2rem] leading-[1.04] font-medium tracking-[-0.03em] mb-7 text-white">
-            Test-<br />
-            <span style={{ color: "#FFA726" }}>Shop</span>
-          </h1>
+          <motion.h1
+            className="text-[3.2rem] sm:text-[4.4rem] md:text-[5.6rem] lg:text-[6.4rem] leading-[1.04] font-medium tracking-[-0.03em] mb-7 text-white"
+            whileHover={{ letterSpacing: "-0.025em" }}
+            transition={{ duration: 0.25 }}
+          >
+            <GlitchText text="Precision" /><br />
+            <GlitchText text="Roasted." style={{ color: "#FFA726" }} />
+          </motion.h1>
 
           {/* Time-based copy */}
           <motion.div
@@ -256,16 +349,11 @@ export function Hero() {
                 ▋
               </motion.span>
             </div>
-            <p className="text-base font-medium text-white/80 leading-snug">{timeCopy.headline}</p>
-            <p className="text-sm text-white/45 leading-relaxed max-w-[380px]">{timeCopy.sub}</p>
+            <p className="font-medium text-white/80 leading-snug">{timeCopy.headline}</p>
           </motion.div>
 
-          <p className="text-[1.02rem] leading-[1.75] mb-4 max-w-[460px]" style={{ color: "rgba(255,255,255,0.48)" }}>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-          </p>
-
-          <p className="font-mono text-xs mb-12 tracking-widest uppercase" style={{ color: "rgba(255,255,255,0.18)" }}>
-            Lorem ipsum · dolor sit amet · consectetur adipiscing
+          <p className="leading-[1.75] mb-12 max-w-[360px]" style={{ color: "rgba(255,255,255,0.48)" }}>
+            Single-origin. Precision-roasted. Cube-sealed.
           </p>
 
           <div className="flex flex-wrap gap-4">
@@ -293,7 +381,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.15 }}
-            className="mt-14 flex gap-8 border-t pt-6"
+            className="mt-14 flex flex-wrap gap-6 sm:gap-8 border-t pt-6"
             style={{ borderColor: "rgba(255,255,255,0.06)" }}
           >
             {[
@@ -302,10 +390,15 @@ export function Hero() {
               { value: "4", label: "Origins", color: "rgba(255,255,255,0.85)" },
               { value: "100%", label: "Traceable", color: "#FFB74D" },
             ].map((stat) => (
-              <div key={stat.label} className="flex flex-col gap-1">
+              <motion.div
+                key={stat.label}
+                className="flex flex-col gap-1 cursor-default"
+                whileHover={{ y: -3, scale: 1.06 }}
+                transition={{ duration: 0.18, ease: "easeOut" }}
+              >
                 <span className="font-mono text-xl font-medium" style={{ color: stat.color }}>{stat.value}</span>
                 <span className="font-mono text-[10px] tracking-widest uppercase" style={{ color: "rgba(255,255,255,0.25)" }}>{stat.label}</span>
-              </div>
+              </motion.div>
             ))}
           </motion.div>
         </motion.div>

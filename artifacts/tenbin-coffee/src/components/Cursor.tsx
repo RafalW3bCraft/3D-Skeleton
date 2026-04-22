@@ -1,9 +1,11 @@
 import { useEffect, useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useIsTouch } from "@/hooks/use-pointer";
 
 interface Trail { id: number; x: number; y: number; }
 
 export function Cursor() {
+  const isTouch = useIsTouch();
   const [position, setPosition] = useState({ x: -200, y: -200 });
   const [isHovering, setIsHovering] = useState(false);
   const [isCart, setIsCart] = useState(false);
@@ -13,6 +15,8 @@ export function Cursor() {
   const trailId = useRef(0);
 
   useEffect(() => {
+    if (isTouch) return;
+
     const onMouseMove = (e: MouseEvent) => {
       const pos = { x: e.clientX, y: e.clientY };
       setPosition(pos);
@@ -42,16 +46,15 @@ export function Cursor() {
       window.removeEventListener("mouseleave", onMouseLeave);
       window.removeEventListener("mouseenter", onMouseEnter);
     };
-  }, [isVisible]);
+  }, [isTouch, isVisible]);
 
-  if (typeof window === "undefined") return null;
+  if (isTouch || typeof window === "undefined") return null;
 
   const size = isCart ? 48 : isXray ? 44 : isHovering ? 50 : 18;
   const offset = size / 2;
 
   return (
     <>
-      {/* Steam trail */}
       {trails.map((trail) => (
         <motion.div
           key={trail.id}
@@ -69,7 +72,6 @@ export function Cursor() {
         />
       ))}
 
-      {/* Main cursor */}
       <motion.div
         className="fixed top-0 left-0 pointer-events-none z-[9999] rounded-full flex items-center justify-center"
         animate={{
@@ -99,10 +101,9 @@ export function Cursor() {
             : "none",
           borderRadius: isXray ? "2px" : "9999px",
         }}
-        style={{ borderWidth: isXray ? 1 : 1, borderStyle: isXray ? "dashed" : "solid" }}
+        style={{ borderWidth: 1, borderStyle: isXray ? "dashed" : "solid" }}
         transition={{ type: "spring", stiffness: 200, damping: 18, mass: 0.8 }}
       >
-        {/* Cart icon */}
         <AnimatePresence>
           {isCart && (
             <motion.span
@@ -117,7 +118,6 @@ export function Cursor() {
           )}
         </AnimatePresence>
 
-        {/* X-ray crosshair lines */}
         <AnimatePresence>
           {isXray && (
             <>
@@ -139,7 +139,6 @@ export function Cursor() {
           )}
         </AnimatePresence>
 
-        {/* Inner dot */}
         {!isHovering && !isCart && !isXray && (
           <div className="w-1 h-1 rounded-full bg-white absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
         )}

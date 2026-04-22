@@ -77,6 +77,7 @@ export function FloatingCart() {
   const autoAngle = useRef(0);
   const raf = useRef<number | null>(null);
   const prevCount = useRef(cartCount);
+  const touchOrigin = useRef<{ x: number; y: number } | null>(null);
 
   const startAutoRotate = useCallback(() => {
     if (raf.current) cancelAnimationFrame(raf.current);
@@ -106,6 +107,26 @@ export function FloatingCart() {
 
   const handleMouseLeave = () => startAutoRotate();
 
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    const touch = e.touches[0];
+    touchOrigin.current = { x: touch.clientX, y: touch.clientY };
+    if (raf.current) { cancelAnimationFrame(raf.current); raf.current = null; }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!touchOrigin.current) return;
+    const touch = e.touches[0];
+    const dx = (touch.clientX - touchOrigin.current.x) / 40;
+    const dy = (touch.clientY - touchOrigin.current.y) / 40;
+    rotY.set(dx * 32 + autoAngle.current % 360);
+    rotX.set(-dy * 24 + 10);
+  };
+
+  const handleTouchEnd = () => {
+    touchOrigin.current = null;
+    startAutoRotate();
+  };
+
   const size = 36;
   const half = size / 2;
 
@@ -130,7 +151,7 @@ export function FloatingCart() {
       whileHover={{ scale: 1.08 }}
       whileTap={{ scale: 0.91 }}
       className="fixed bottom-8 right-8 z-[150] flex flex-col items-center gap-2 group"
-      aria-label="Open cart"
+      aria-label={`Open cart${cartCount > 0 ? ` — ${cartCount} item${cartCount > 1 ? "s" : ""}` : ""}`}
     >
       {/* Outer pulsing glow ring */}
       <motion.div
@@ -156,8 +177,10 @@ export function FloatingCart() {
         className="flex items-center justify-center relative"
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
       >
-        {/* Corner brackets */}
         {[
           "top-1 left-1 border-t border-l",
           "top-1 right-1 border-t border-r",

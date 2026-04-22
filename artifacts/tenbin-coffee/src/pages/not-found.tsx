@@ -8,11 +8,11 @@ export default function NotFound() {
         <CardContent className="pt-6">
           <div className="flex mb-4 gap-2">
             <AlertCircle className="h-8 w-8 text-red-500" />
-            <h1 className="text-2xl font-bold text-gray-900">Test-Shop</h1>
+            <h1 className="text-2xl font-bold text-gray-900">Page Not Found</h1>
           </div>
 
           <p className="mt-4 text-sm text-gray-600">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+            This page doesn't exist. Head back to the TENBIN store.
           </p>
         </CardContent>
       </Card>

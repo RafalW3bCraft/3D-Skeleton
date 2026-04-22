@@ -187,9 +187,9 @@ export function CheckoutModal() {
                     </motion.div>
 
                     <div>
-                      <h2 className="text-2xl font-medium text-white mb-2">Test-Shop</h2>
-                      <p className="text-sm leading-relaxed max-w-[300px] mx-auto" style={{ color: "rgba(255,255,255,0.4)" }}>
-                        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+                      <h2 className="text-2xl font-medium text-white mb-2">Sign In to Checkout</h2>
+                      <p className="leading-relaxed max-w-[300px] mx-auto" style={{ color: "rgba(255,255,255,0.4)" }}>
+                        Create a TENBIN account or sign in to complete your order securely.
                       </p>
                     </div>
 
@@ -466,9 +466,9 @@ export function CheckoutModal() {
                     </motion.div>
 
                     <div className="relative z-10">
-                      <h2 className="text-3xl font-medium text-white mb-2">Test-Shop</h2>
-                      <p className="text-sm leading-relaxed max-w-[320px] mx-auto" style={{ color: "rgba(255,255,255,0.45)" }}>
-                        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+                      <h2 className="text-3xl font-medium text-white mb-2">Order Confirmed</h2>
+                      <p className="leading-relaxed max-w-[320px] mx-auto" style={{ color: "rgba(255,255,255,0.45)" }}>
+                        Your TENBIN order is placed. Roasting begins within 24 hours — we'll notify you when it ships.
                       </p>
                     </div>
 

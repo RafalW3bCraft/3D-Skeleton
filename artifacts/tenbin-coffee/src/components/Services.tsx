@@ -1,4 +1,5 @@
-import { useRef, useState, useEffect, useCallback } from "react";
+import { useRef, useState, useEffect } from "react";
+import { GlitchText } from "@/components/GlitchText";
 import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from "framer-motion";
 
 function useSectionCursor(ref: React.RefObject<HTMLElement | null>) {
@@ -108,34 +109,6 @@ function ParticleField({ cursorX, cursorY }: { cursorX: React.MutableRefObject<{
   }, [cursorX]);
 
   return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none" />;
-}
-
-const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#@$%";
-function GlitchText({ text, className, style }: { text: string; className?: string; style?: React.CSSProperties }) {
-  const [display, setDisplay] = useState(text);
-  const inView = useRef(false);
-
-  const scramble = useCallback(() => {
-    let iter = 0;
-    const id = setInterval(() => {
-      setDisplay(text.split("").map((ch, i) =>
-        i < iter ? ch : ch === " " ? " " : CHARS[Math.floor(Math.random() * CHARS.length)]
-      ).join(""));
-      iter += 0.35;
-      if (iter >= text.length) { clearInterval(id); setDisplay(text); }
-    }, 30);
-  }, [text]);
-
-  return (
-    <motion.span
-      className={className}
-      style={{ fontFamily: "monospace", ...style }}
-      onViewportEnter={() => { if (!inView.current) { inView.current = true; scramble(); } }}
-      onMouseEnter={scramble}
-    >
-      {display}
-    </motion.span>
-  );
 }
 
 function MagneticBadge({
@@ -510,7 +483,7 @@ export function Services() {
           PRODUCTION · TUTORIAL
         </span>
         <h2 className="text-4xl md:text-5xl font-medium tracking-tight text-white">
-          <GlitchText text="TEST-SHOP" style={{ color: "transparent", WebkitTextStroke: "1px rgba(255,167,38,0.65)" }} />
+          <GlitchText text="TENBIN" style={{ color: "transparent", WebkitTextStroke: "1px rgba(255,167,38,0.65)" }} />
         </h2>
       </motion.div>
 

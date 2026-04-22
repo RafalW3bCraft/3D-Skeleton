@@ -3,17 +3,19 @@ import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from
 import { Cube3D } from "@/components/Cube3D";
 import { toast } from "@/hooks/use-toast";
 import { useCartStore } from "@/store/cart";
+import { useIsTouch } from "@/hooks/use-pointer";
+import { GlitchText } from "@/components/GlitchText";
 
 const products = [
   {
     sku: "TC-1041",
-    name: "Test-Shop",
-    origin: "Lorem ipsum, Dolor · 1,800–2,200m",
+    name: "Hana",
+    origin: "Yirgacheffe, Ethiopia · 1,800–2,200m",
     roast: "Light Roast",
-    notes: "Lorem · Ipsum · Dolor",
+    notes: "Jasmine · Peach · Citrus",
     price: "$28",
     priceNum: 28,
-    desc: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna.",
+    desc: "Bright fruit notes, jasmine finish.",
     color: "rgba(255,220,120,0.10)",
     accent: "#FFB74D",
     cubeAccent: "rgba(255,183,77,0.18)",
@@ -25,13 +27,13 @@ const products = [
   },
   {
     sku: "TC-1042",
-    name: "Test-Shop",
-    origin: "Lorem Ipsum, Dolor · 1,600–1,900m",
+    name: "Kiri",
+    origin: "Huila, Colombia · 1,600–1,900m",
     roast: "Medium Roast",
-    notes: "Lorem · Ipsum · Dolor",
+    notes: "Red Apple · Caramel · Hazelnut",
     price: "$26",
     priceNum: 26,
-    desc: "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+    desc: "Red apple, caramel, buttery mid body.",
     color: "rgba(180,130,80,0.10)",
     accent: "#FFA726",
     cubeAccent: "rgba(255,167,38,0.18)",
@@ -43,13 +45,13 @@ const products = [
   },
   {
     sku: "TC-1043",
-    name: "Test-Shop",
-    origin: "Lorem Ipsum, Dolor · 1,000–1,500m",
+    name: "Yoru",
+    origin: "Sumatra, Indonesia · 1,000–1,500m",
     roast: "Dark Roast",
-    notes: "Lorem · Ipsum · Dolor",
+    notes: "Cedar · Dark Chocolate · Tobacco",
     price: "$26",
     priceNum: 26,
-    desc: "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+    desc: "Cedar, dark chocolate, full body.",
     color: "rgba(80,50,30,0.14)",
     accent: "#8D6E63",
     cubeAccent: "rgba(141,110,99,0.2)",
@@ -61,13 +63,13 @@ const products = [
   },
   {
     sku: "TC-1044",
-    name: "Test-Shop",
-    origin: "Lorem Ipsum, Dolor · 1,700–2,000m",
+    name: "Kasai",
+    origin: "Antigua, Guatemala · 1,700–2,000m",
     roast: "Espresso Roast",
-    notes: "Lorem · Ipsum · Dolor",
+    notes: "Dark Berry · Molasses · Intense Crema",
     price: "$29",
     priceNum: 29,
-    desc: "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+    desc: "Dark berry crema, intense finish.",
     color: "rgba(140,90,40,0.12)",
     accent: "#FF8F00",
     cubeAccent: "rgba(255,143,0,0.18)",
@@ -84,6 +86,7 @@ interface ConfettiBean { id: number; dx: string; dy: string; dr: string; color: 
 
 function ProductDetailModal({ product, onClose }: { product: Product; onClose: () => void }) {
   const { addItem, openCart } = useCartStore();
+  const isTouch = useIsTouch();
   const [confetti, setConfetti] = useState<ConfettiBean[]>([]);
   const [added, setAdded] = useState(false);
 
@@ -121,14 +124,13 @@ function ProductDetailModal({ product, onClose }: { product: Product; onClose: (
           className="relative w-full max-w-[920px] rounded-3xl overflow-hidden grid md:grid-cols-2"
           style={{ background: "rgba(10,9,8,0.99)", border: "1px solid rgba(255,255,255,0.08)" }}
         >
-          {/* Accent top border */}
           <div className="absolute top-0 left-0 right-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${product.accent}60, transparent)` }} />
 
-          {/* Close */}
           <button
             onClick={onClose}
-            className="absolute top-5 right-5 z-10 w-8 h-8 flex items-center justify-center text-white/40 hover:text-white transition-colors rounded"
+            className="absolute top-5 right-5 z-10 w-10 h-10 flex items-center justify-center text-white/40 hover:text-white active:text-white transition-colors rounded"
             style={{ border: "1px solid rgba(255,255,255,0.08)" }}
+            aria-label="Close product details"
           >
             ✕
           </button>
@@ -138,7 +140,6 @@ function ProductDetailModal({ product, onClose }: { product: Product; onClose: (
             className="flex items-center justify-center relative overflow-hidden min-h-[340px] md:min-h-[500px]"
             style={{ background: `radial-gradient(ellipse at 50% 50%, ${product.color.replace("0.10", "0.22")} 0%, transparent 70%)` }}
           >
-            {/* Scan line */}
             <motion.div
               className="absolute left-0 right-0 h-px"
               style={{ background: `linear-gradient(90deg, transparent, ${product.accent}35, transparent)` }}
@@ -146,7 +147,6 @@ function ProductDetailModal({ product, onClose }: { product: Product; onClose: (
               transition={{ duration: 4.5, repeat: Infinity, ease: "linear" }}
             />
 
-            {/* Corner marks */}
             {["top-4 left-4 border-t border-l", "top-4 right-12 border-t border-r", "bottom-4 left-4 border-b border-l", "bottom-4 right-12 border-b border-r"].map((cls, i) => (
               <div key={i} className={`absolute w-5 h-5 ${cls}`} style={{ borderColor: `${product.accent}35` }} />
             ))}
@@ -155,7 +155,6 @@ function ProductDetailModal({ product, onClose }: { product: Product; onClose: (
               <Cube3D size={148} label={product.batchId} sublabel={product.roast} accentColor={product.cubeAccent} xrayOnHover />
             </div>
 
-            {/* Batch tag */}
             <div
               className="absolute bottom-5 left-5 font-mono text-[10px] tracking-widest uppercase px-3 py-1.5 rounded"
               style={{ color: product.accent, background: `${product.accent}10`, border: `1px solid ${product.accent}22` }}
@@ -163,7 +162,6 @@ function ProductDetailModal({ product, onClose }: { product: Product; onClose: (
               {product.batchId}
             </div>
 
-            {/* Confetti */}
             <AnimatePresence>
               {confetti.map((bean) => (
                 <motion.div
@@ -190,13 +188,18 @@ function ProductDetailModal({ product, onClose }: { product: Product; onClose: (
                 </span>
                 <span className="font-mono text-[10px] text-white/25 tracking-widest uppercase">{product.sku}</span>
               </div>
-              <h2 className="text-2xl md:text-3xl font-medium text-white tracking-tight leading-tight">{product.name}</h2>
+              <motion.h2
+                className="text-2xl md:text-3xl font-medium text-white tracking-tight leading-tight"
+                whileHover={{ x: 3 }}
+                transition={{ duration: 0.18 }}
+              >
+                <GlitchText text={product.name} triggerOnView={false} />
+              </motion.h2>
               <p className="font-mono text-[11px] text-white/35 tracking-wide mt-1">{product.notes}</p>
             </div>
 
-            <p className="text-sm text-white/50 leading-relaxed">{product.desc}</p>
+            <p className="text-white/50 leading-relaxed">{product.desc}</p>
 
-            {/* Specs grid */}
             <div
               className="grid grid-cols-2 gap-3 rounded-xl p-4"
               style={{ background: "rgba(255,255,255,0.025)", border: "1px solid rgba(255,255,255,0.06)" }}
@@ -214,7 +217,6 @@ function ProductDetailModal({ product, onClose }: { product: Product; onClose: (
               ))}
             </div>
 
-            {/* Best for */}
             <div>
               <span className="font-mono text-[10px] tracking-widest uppercase block mb-2" style={{ color: "rgba(255,255,255,0.25)" }}>
                 Best brewed as
@@ -232,7 +234,6 @@ function ProductDetailModal({ product, onClose }: { product: Product; onClose: (
               </div>
             </div>
 
-            {/* Price + CTA */}
             <div className="flex items-center justify-between mt-auto pt-4 border-t" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
               <div>
                 <span className="font-mono text-2xl text-white">{product.price}</span>
@@ -251,7 +252,7 @@ function ProductDetailModal({ product, onClose }: { product: Product; onClose: (
             </div>
 
             <p className="font-mono text-[9px] tracking-widest uppercase text-center" style={{ color: "rgba(255,255,255,0.12)" }}>
-              Hover the cube for X-ray bean inspection
+              {isTouch ? "Tap the cube to X-ray inspect the beans" : "Hover the cube for X-ray bean inspection"}
             </p>
           </div>
         </motion.div>
@@ -262,6 +263,7 @@ function ProductDetailModal({ product, onClose }: { product: Product; onClose: (
 
 function ProductCard({ product, idx, onSelect }: { product: Product; idx: number; onSelect: (p: Product) => void }) {
   const cardRef = useRef<HTMLDivElement>(null);
+  const isTouch = useIsTouch();
   const [confetti, setConfetti] = useState<ConfettiBean[]>([]);
   const [isHovered, setIsHovered] = useState(false);
   const { addItem, openCart } = useCartStore();
@@ -275,15 +277,19 @@ function ProductCard({ product, idx, onSelect }: { product: Product; idx: number
   const glowY = useTransform(sy, [-1, 1], ["0%", "100%"]);
 
   const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (isTouch) return;
     const rect = cardRef.current?.getBoundingClientRect();
     if (!rect) return;
     mx.set(((e.clientX - rect.left) / rect.width) * 2 - 1);
     my.set(((e.clientY - rect.top) / rect.height) * 2 - 1);
   };
   const handleLeave = () => { mx.set(0); my.set(0); setIsHovered(false); };
-  const handleEnter = () => setIsHovered(true);
+  const handleEnter = () => { if (!isTouch) setIsHovered(true); };
 
-  const handleAddToCart = useCallback((e: React.MouseEvent) => {
+  const handleTouchStart = () => setIsHovered(true);
+  const handleTouchEnd = () => setTimeout(() => setIsHovered(false), 300);
+
+  const handleAddToCart = useCallback((e: React.MouseEvent | React.TouchEvent) => {
     e.stopPropagation();
     const beans: ConfettiBean[] = Array.from({ length: 10 }, (_, i) => ({
       id: Date.now() + i,
@@ -309,9 +315,15 @@ function ProductCard({ product, idx, onSelect }: { product: Product; idx: number
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
       onMouseEnter={handleEnter}
-      style={{ rotateX, rotateY, transformStyle: "preserve-3d", perspective: "1200px" }}
-      className="min-w-[88vw] md:min-w-[420px] flex flex-col gap-5 snap-center group cursor-pointer"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      style={isTouch ? {} : { rotateX, rotateY, transformStyle: "preserve-3d", perspective: "1200px" }}
+      className="min-w-[88vw] md:min-w-[420px] flex flex-col gap-5 snap-center group"
       onClick={() => onSelect(product)}
+      role="button"
+      tabIndex={0}
+      aria-label={`View details for ${product.name} — ${product.roast}`}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(product); } }}
     >
       {/* 3D Cube box */}
       <div
@@ -323,7 +335,6 @@ function ProductCard({ product, idx, onSelect }: { product: Product; idx: number
           transition: "box-shadow 0.4s ease",
         }}
       >
-        {/* Mouse-tracked inner glow */}
         <motion.div
           className="absolute inset-0 pointer-events-none rounded-2xl"
           style={{
@@ -333,7 +344,6 @@ function ProductCard({ product, idx, onSelect }: { product: Product; idx: number
           }}
         />
 
-        {/* Animated border trace on hover */}
         <AnimatePresence>
           {isHovered && (
             <motion.div
@@ -341,10 +351,7 @@ function ProductCard({ product, idx, onSelect }: { product: Product; idx: number
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              style={{
-                background: "none",
-                boxShadow: `inset 0 0 0 1px ${product.accent}35`,
-              }}
+              style={{ background: "none", boxShadow: `inset 0 0 0 1px ${product.accent}35` }}
             />
           )}
         </AnimatePresence>
@@ -353,14 +360,12 @@ function ProductCard({ product, idx, onSelect }: { product: Product; idx: number
           <Cube3D size={115} label={product.sku} sublabel={product.roast} accentColor={product.cubeAccent} autoRotate />
         </div>
 
-        {/* Hover overlay */}
         <motion.div
           className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent rounded-2xl"
           animate={{ opacity: isHovered ? 1 : 0 }}
           transition={{ duration: 0.4 }}
         />
 
-        {/* "Click to expand" hint */}
         <motion.div
           className="absolute inset-0 flex items-center justify-center rounded-2xl"
           animate={{ opacity: isHovered ? 1 : 0 }}
@@ -371,16 +376,14 @@ function ProductCard({ product, idx, onSelect }: { product: Product; idx: number
             className="font-mono text-[11px] tracking-widest uppercase px-4 py-2 rounded border"
             style={{ color: "rgba(255,255,255,0.75)", borderColor: "rgba(255,255,255,0.15)", background: "rgba(0,0,0,0.55)", backdropFilter: "blur(10px)" }}
           >
-            View Details ↗
+            {isTouch ? "Tap to Expand ↗" : "View Details ↗"}
           </span>
         </motion.div>
 
-        {/* SKU */}
         <div className="absolute bottom-5 left-5 font-mono text-[10px] tracking-widest uppercase" style={{ color: `${product.accent}65` }}>
           {product.sku}
         </div>
 
-        {/* Price */}
         <div
           className="absolute top-5 right-5 font-mono text-sm backdrop-blur-sm px-3 py-1 rounded border"
           style={{ color: product.accent, background: "rgba(0,0,0,0.55)", borderColor: `${product.accent}30` }}
@@ -388,7 +391,6 @@ function ProductCard({ product, idx, onSelect }: { product: Product; idx: number
           {product.price}
         </div>
 
-        {/* Confetti beans */}
         <AnimatePresence>
           {confetti.map((bean) => (
             <motion.div
@@ -402,7 +404,6 @@ function ProductCard({ product, idx, onSelect }: { product: Product; idx: number
           ))}
         </AnimatePresence>
 
-        {/* Scan line (always running) */}
         <motion.div
           className="absolute left-0 right-0 h-px"
           style={{
@@ -417,7 +418,13 @@ function ProductCard({ product, idx, onSelect }: { product: Product; idx: number
       {/* Product Info */}
       <div className="flex flex-col gap-2 pt-1">
         <div className="flex items-start justify-between gap-4">
-          <h3 className="text-xl font-medium text-white tracking-tight leading-tight">{product.name}</h3>
+          <motion.h3
+            className="text-xl font-medium text-white tracking-tight leading-tight"
+            whileHover={{ x: 2 }}
+            transition={{ duration: 0.18 }}
+          >
+            <GlitchText text={product.name} triggerOnView={false} />
+          </motion.h3>
           <span
             className="font-mono text-[10px] border px-2.5 py-1 rounded-full whitespace-nowrap"
             style={{ color: `${product.accent}CC`, borderColor: `${product.accent}25`, background: `${product.accent}08` }}
@@ -427,7 +434,7 @@ function ProductCard({ product, idx, onSelect }: { product: Product; idx: number
         </div>
 
         <p className="font-mono text-[11px] text-white/35 tracking-wide">{product.notes}</p>
-        <p className="text-white/40 text-sm leading-relaxed mt-1 line-clamp-2">{product.desc}</p>
+        <p className="text-white/40 leading-relaxed mt-1 line-clamp-2">{product.desc}</p>
         <p className="font-mono text-[10px] text-white/20 tracking-widest uppercase mt-1">{product.origin}</p>
 
         <div className="flex items-center gap-4 mt-3">
@@ -436,14 +443,15 @@ function ProductCard({ product, idx, onSelect }: { product: Product; idx: number
             whileTap={{ scale: 0.93 }}
             whileHover={{ x: 3 }}
             data-cart="true"
-            className="font-mono text-xs border-b pb-0.5 transition-all duration-300 tracking-widest uppercase"
+            className="font-mono text-xs border-b pb-0.5 transition-all duration-300 tracking-widest uppercase py-2"
             style={{ color: product.accent, borderColor: `${product.accent}45` }}
+            aria-label={`Add ${product.name} to cart`}
           >
             Add to Cart →
           </motion.button>
           <button
             onClick={(e) => { e.stopPropagation(); onSelect(product); }}
-            className="font-mono text-[10px] text-white/25 hover:text-white/55 transition-colors tracking-widest uppercase"
+            className="font-mono text-[10px] text-white/25 hover:text-white/55 active:text-white/55 transition-colors tracking-widest uppercase py-2"
           >
             Details ↗
           </button>
@@ -455,6 +463,7 @@ function ProductCard({ product, idx, onSelect }: { product: Product; idx: number
 
 export function Gallery() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const isTouch = useIsTouch();
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [scrollPct, setScrollPct] = useState(0);
 
@@ -487,13 +496,18 @@ export function Gallery() {
         <div className="px-6 md:px-14 max-w-[1600px] mx-auto mb-16">
           <span className="mono-label text-white/40">02 // SINGLE-ORIGIN COLLECTION</span>
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <h2 className="text-4xl md:text-5xl font-medium tracking-tight text-white mt-1">Test-Shop</h2>
+            <motion.h2
+              className="text-4xl md:text-5xl font-medium tracking-tight text-white mt-1"
+              whileHover={{ x: 4 }}
+              transition={{ duration: 0.2 }}
+            >
+              <GlitchText text="TENBIN" />
+            </motion.h2>
             <span className="font-mono text-xs text-white/30 tracking-widest uppercase">
-              Scroll or wheel · Click to inspect →
+              {isTouch ? "Swipe · Tap to inspect →" : "Scroll or wheel · Click to inspect →"}
             </span>
           </div>
 
-          {/* Scroll progress bar */}
           <div className="mt-6 h-px bg-white/5 rounded-full overflow-hidden max-w-[200px]">
             <motion.div
               className="h-full rounded-full"
@@ -507,6 +521,7 @@ export function Gallery() {
           ref={containerRef}
           onWheel={handleWheel}
           className="flex gap-6 px-6 md:px-14 pb-10 overflow-x-auto hide-scrollbar snap-x snap-mandatory"
+          style={{ touchAction: "pan-x" }}
         >
           {products.map((product, idx) => (
             <ProductCard key={idx} product={product} idx={idx} onSelect={setSelectedProduct} />

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { GlitchText } from "@/components/GlitchText";
 import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import { useCartStore } from "@/store/cart";
@@ -225,10 +226,13 @@ export function AIFinder() {
         <div className="p-10 md:p-16 flex flex-col justify-between border-b lg:border-b-0 lg:border-r" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
           <div>
             <span className="mono-label" style={{ color: "rgba(255,167,38,0.55)" }}>03 // COFFEE FINDER</span>
-            <h2 className="text-3xl md:text-4xl font-medium tracking-tight text-white mt-1 mb-3">Test-Shop</h2>
-            <p className="text-[0.95rem] leading-relaxed max-w-[380px] mb-8" style={{ color: "rgba(255,255,255,0.4)" }}>
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-            </p>
+            <motion.h2
+              className="text-3xl md:text-4xl font-medium tracking-tight text-white mt-1 mb-8"
+              whileHover={{ x: 4 }}
+              transition={{ duration: 0.2 }}
+            >
+              <GlitchText text="Find Your Roast" />
+            </motion.h2>
             {!done && <MatchMeter value={selected ? confidence + 8 : confidence} />}
           </div>
 
@@ -301,7 +305,13 @@ export function AIFinder() {
                     {result.match}% match
                   </motion.span>
                 </div>
-                <h3 className="text-2xl font-medium text-white">{result.name}</h3>
+                <motion.h3
+                  className="text-2xl font-medium text-white"
+                  whileHover={{ x: 3 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  <GlitchText text={result.name} triggerOnView={false} />
+                </motion.h3>
                 <p className="font-mono text-xs" style={{ color: "rgba(255,255,255,0.38)" }}>{result.roast} · {result.origin}</p>
                 <p className="font-mono text-[10px] tracking-widest" style={{ color: "rgba(255,255,255,0.2)" }}>{result.sku} · {result.price}</p>
                 <MatchMeter value={result.match} />

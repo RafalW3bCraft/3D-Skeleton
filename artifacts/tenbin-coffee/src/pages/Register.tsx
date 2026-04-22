@@ -137,9 +137,9 @@ export default function Register() {
             <span className="font-mono text-[10px] tracking-widest uppercase" style={{ color: "rgba(255,167,38,0.5)" }}>
               {'>'} AUTH // NEW ACCOUNT
             </span>
-            <h1 className="text-2xl font-medium text-white mt-2 tracking-tight">Test-Shop</h1>
+            <h1 className="text-2xl font-medium text-white mt-2 tracking-tight">TENBIN Coffee</h1>
             <p className="text-sm mt-1" style={{ color: "rgba(255,255,255,0.35)" }}>
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+              Create your account for exclusive roasts and order tracking.
             </p>
           </div>
 

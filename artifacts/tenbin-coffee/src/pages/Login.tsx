@@ -108,9 +108,9 @@ export default function Login() {
             <span className="font-mono text-[10px] tracking-widest uppercase" style={{ color: "rgba(255,167,38,0.5)" }}>
               {'>'} AUTH // SECURE LOGIN
             </span>
-            <h1 className="text-2xl font-medium text-white mt-2 tracking-tight">Test-Shop</h1>
+            <h1 className="text-2xl font-medium text-white mt-2 tracking-tight">TENBIN Coffee</h1>
             <p className="text-sm mt-1" style={{ color: "rgba(255,255,255,0.35)" }}>
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+              Sign in to manage your orders and recommendations.
             </p>
           </div>
 

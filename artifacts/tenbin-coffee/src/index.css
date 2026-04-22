@@ -8,11 +8,9 @@
   --font-sans: 'Inter', sans-serif;
   --font-mono: 'Fira Code', monospace;
 
-  /* === EMPTY FRAME — Dark & Noble === */
   --color-background:  #080706;
   --color-foreground:  hsl(0 0% 100%);
 
-  /* Coffee palette */
   --color-espresso:    #0A0908;
   --color-arabica:     #3E2723;
   --color-arabica-mid: #5D4037;
@@ -39,37 +37,80 @@
   --radius: 0.5rem;
 }
 
-:root {
-  --background: 0 0% 3%;
-  --foreground: 0 0% 100%;
-  --border: 0 0% 100% / 0.07;
-  --card: 0 0% 100% / 0.025;
-  --card-foreground: 0 0% 100%;
-  --muted: 0 0% 10%;
-  --muted-foreground: 0 0% 55%;
-  --primary: 0 0% 100%;
-  --primary-foreground: 0 0% 2%;
-  --secondary: 0 0% 7%;
-  --secondary-foreground: 0 0% 100%;
-  --accent: 0 0% 100% / 0.04;
-  --accent-foreground: 0 0% 100%;
-  --destructive: 0 84% 60%;
-  --destructive-foreground: 0 0% 100%;
-  --ring: 0 0% 100% / 0.18;
-  --radius: 0.5rem;
-}
-
 @layer base {
   * { @apply border-border; }
+
   html { scroll-behavior: smooth; }
+
   body {
     @apply font-sans antialiased;
     background: #080706;
     color: white;
-    cursor: none;
     overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: pan-y;
   }
-  a, button, [role="button"], input, select, textarea { cursor: none; }
+
+  /* Custom cursor only on true pointer devices */
+  @media (hover: hover) and (pointer: fine) {
+    body { cursor: none; }
+    a, button, [role="button"], input, select, textarea { cursor: none; }
+  }
+
+  /* Minimum touch target size for accessibility */
+  @media (hover: none) and (pointer: coarse) {
+    button, a, [role="button"] {
+      min-height: 44px;
+      min-width: 44px;
+    }
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   PARAGRAPH & EXTRA TEXT — BELOW-NORMAL 3-D WEBSITE SCALE
+   Fluid clamp() ensures readability; discrete breakpoints give
+   precise control across every device category.
+   ───────────────────────────────────────────────────────────────── */
+
+/* Base (mobile-first — 320 px+) */
+p, .p-body {
+  font-size: clamp(0.78rem, 2vw, 0.875rem);
+  line-height: 1.68;
+}
+
+/* ── Mobile portrait  ≤ 480 px ── */
+@media screen and (max-width: 480px) {
+  p, .p-body { font-size: clamp(0.75rem, 3.8vw, 0.82rem); line-height: 1.6; }
+}
+
+/* ── Mobile landscape + tablet portrait  481–768 px ── */
+@media screen and (min-width: 481px) and (max-width: 768px) {
+  p, .p-body { font-size: clamp(0.78rem, 2.2vw, 0.84rem); }
+}
+
+/* ── Tablet landscape + small desktop  769–1280 px ── */
+@media screen and (min-width: 769px) and (max-width: 1280px) {
+  p, .p-body { font-size: clamp(0.8rem, 1.1vw, 0.86rem); }
+}
+
+/* ── Standard desktop  1281–1920 px ── */
+@media screen and (min-width: 1281px) and (max-width: 1920px) {
+  p, .p-body { font-size: clamp(0.82rem, 0.7vw, 0.875rem); }
+}
+
+/* ── Wide / 4 K  ≥ 1921 px ── */
+@media screen and (min-width: 1921px) {
+  p, .p-body { font-size: 0.9rem; }
+}
+
+/* ── Print ── */
+@media print {
+  p, .p-body { font-size: 0.75rem; color: #111 !important; opacity: 1 !important; }
+}
+
+/* ── Prefers reduced data (low-bandwidth) ── */
+@media (prefers-reduced-data: reduce) {
+  p, .p-body { font-size: 0.82rem; }
 }
 
 @layer utilities {
@@ -99,7 +140,6 @@
   }
   .placeholder-3d:hover { @apply border-white/28; background: rgba(255,255,255,0.02); }
 
-  /* Coffee-fill button effect */
   .btn-fill { position: relative; overflow: hidden; z-index: 0; }
   .btn-fill::before {
     content: '';
@@ -112,10 +152,8 @@
   }
   .btn-fill:hover::before { height: 100%; }
 
-  /* Gold glow */
   .glow-gold { box-shadow: 0 0 24px rgba(255,167,38,0.22), 0 0 60px rgba(255,167,38,0.07); }
 
-  /* Confetti animation */
   @keyframes beanFly {
     0%   { opacity: 1; transform: translate(0,0) rotate(0deg) scale(1); }
     100% { opacity: 0; transform: translate(var(--dx),var(--dy)) rotate(var(--dr)) scale(0); }

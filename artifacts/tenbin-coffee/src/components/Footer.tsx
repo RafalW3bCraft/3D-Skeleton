@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { GlitchText } from "@/components/GlitchText";
 
 const links = {
   Shop: ["All Roasts", "Subscriptions", "Gift Cards"],
@@ -354,23 +355,13 @@ export function Footer() {
               >
                 <div className="flex items-baseline gap-1.5">
                   <span className="font-sans font-bold text-xl tracking-[0.18em] text-white"
-                    style={{ textShadow: "0 0 20px rgba(255,167,38,0.2)" }}>TENBIN</span>
+                    style={{ textShadow: "0 0 20px rgba(255,167,38,0.2)" }}>
+                    <GlitchText text="TENBIN" />
+                  </span>
                   <span className="font-mono text-sm text-white/30">coffee</span>
                 </div>
-                <p className="font-mono text-[10px] tracking-[0.2em] uppercase mt-1"
-                  style={{ color: "rgba(255,167,38,0.4)" }}>Precision. Origin. Cube.</p>
               </motion.div>
             </div>
-
-            <motion.p
-              className="text-white/35 text-xs leading-relaxed max-w-[240px]"
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.15 }}
-            >
-              Specialty coffee sealed in a 6×6×6 cube. For those who take it seriously.
-            </motion.p>
 
             <div className="flex gap-5 mt-1">
               {["Twitter", "Instagram", "GitHub"].map((s, i) => (
